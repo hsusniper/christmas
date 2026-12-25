@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#2a1420}
+body{display:flex;align-items:center;justify-content:center;font-family:"Press Start 2P",monospace}
+#stage{position:relative;width:min(100vw,80vh);aspect-ratio:4/5;container-type:inline-size}
+canvas{width:100%;height:100%;image-rendering:pixelated;cursor:pointer;display:block}
+#msg,#hint{position:absolute;left:0;right:0;text-align:center;color:#fff3d6;text-shadow:.5cqw .5cqw 0 #8c1c2c;pointer-events:none;margin:0}
+#msg{top:4%;font-size:5cqw;line-height:1.8;opacity:0;transition:opacity 1s steps(5)}
+#msg small{display:block;font-size:3.2cqw;color:#ffd166}
+#msg.show{opacity:1}
+#hint{bottom:2.5%;font-size:3cqw}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="160" height="200" tabindex="0" role="button" aria-label="打開聖誕禮物盒"></canvas>
+  <h1 id="msg" aria-live="polite">Merry Christmas<br>2026<small>from William HSU</small></h1>
+  <p id="hint">點擊禮物盒</p>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const msg=document.getElementById('msg'),hint=document.getElementById('hint');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let start=null;
+const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+const clamp=v=>Math.max(0,Math.min(1,v));
+const colors=['#ff4d5e','#ffd166','#5ec8ff','#ff8fd0','#fff3d6'];
+/* 裝飾位置:[x, 距樹頂的高度] */
+const balls=[[80,16],[72,29],[89,33],[68,48],[84,45],[96,57],[76,61],[59,64],[90,72],[65,80],[105,82],[79,86],[47,92],[94,93],[62,95],[113,96]];
+
+function room(t){
+  R(0,0,160,200,'#4a2132');
+  for(let i=0;i<160;i+=12) R(i,0,4,172,'#542639');
+  /* 窗戶與雪夜 */
+  R(20,46,120,92,'#8a5230'); R(24,50,112,84,'#14214a');
+  R(108,58,12,12,'#fff3b0'); R(105,56,9,10,'#14214a');
+  for(let i=0;i<28;i++){
+    const sx=24+(i*37+Math.sin(t/900+i)*3+112)%112;
+    const sy=50+(i*23+t/(70+i%4*25))%82;
+    R(sx,sy,i%5?1:2,i%5?1:2,'#e8f1ff');
+  }
+  R(24,126,112,8,'#dfe9ff'); R(79,50,3,84,'#8a5230'); R(24,90,112,3,'#8a5230');
+  /* 窗簾 */
+  for(const [a,d] of [[12,1],[136,-1]]){
+    R(a,42,12,100,'#b3283a'); R(a+4,42,3,100,'#8c1c2c'); R(a,108,12,4,'#ffd166');
+  }
+  R(8,40,144,4,'#c98a4b');
+  /* 地板 */
+  R(0,172,160,28,'#7a4526');
+  for(let i=0;i<4;i++){R(0,172+i*7,160,1,'#5c321c');for(let j=(i%2)*20;j<160;j+=40)R(j,172+i*7,1,7,'#5c321c')}
+  R(34,184,92,8,'#8c1c2c'); R(42,182,76,12,'#8c1c2c');
+  /* 燭光 */
+  for(const a of [8,148]){
+    const f=Math.floor(t/180+a)%2;
+    R(a-2,160,8,12,'#e8d5b0'); R(a,154+f,4,6-f,'#ffb03a'); R(a+1,157,2,3,'#fff3b0');
+  }
+}
+
+function tree(g,t){
+  if(g<=0) return;
+  const H=100*g, top=164-H;
+  for(let y=0;y<H;y+=2){
+    const p=y/g;
+    let w=p<36?2+p*.65:p<68?12+(p-36)*.85:18+(p-68)*1.02;
+    w=Math.round(w*g/2)*2+2;
+    R(80-w,top+y,w*2,2,'#1f6b45');
+    R(80-w,top+y,Math.max(2,w*.3),2,'#2f8f58');
+    R(80+w*.6,top+y,w*.4,2,'#154d34');
+    if((p>=33&&p<36)||(p>=65&&p<68)) R(80-w,top+y,w*2,2,'#123f2b');
+  }
+}
+
+function deco(s,t){
+  const n=Math.floor(clamp(s/2)*balls.length);
+  for(let i=0;i<n;i++){
+    const [a,b]=balls[i], on=(Math.floor(t/400)+i)%3;
+    R(a-1,64+b,4,4,colors[i%5]); R(a-1,64+b,1,1,'#fff');
+    if(on===0){R(a+1,62+b,1,1,'#fff3b0');R(a-3,66+b,1,1,'#fff3b0');R(a+4,66+b,1,1,'#fff3b0')}
+  }
+  /* 金色彩帶 */
+  const k=clamp((s-1.2)/1.2);
+  for(const [y0,l,r] of [[93,68,94],[121,58,104],[146,45,115]])
+    for(let a=l;a<l+(r-l)*k;a+=3) R(a,y0+(a-l)*.22,2,2,'#ffd166');
+  if(s>2.2){
+    const col=Math.floor(t/300)%2?'#ffd166':'#fff3a0';
+    R(78,52,4,14,col); R(73,57,14,4,col); R(76,55,8,8,col);
+  }
+}
+
+function box(o,t){
+  const bob=start===null&&!still?Math.round(Math.sin(t/300)*2):0;
+  const y=160+bob;
+  R(58,y,44,26,'#d9364a'); R(92,y,10,26,'#a92537');
+  R(76,y,8,26,'#ffd166');
+  if(o>0) R(60,y,40,3,'#3a1018');
+  if(o<1){ /* 盒蓋與蝴蝶結 */
+    const lx=o*90, ly=y-8-Math.sin(o*Math.PI*.7)*70;
+    R(55+lx,ly,50,9,'#ee4a5e'); R(76+lx,ly,8,9,'#ffd166');
+    R(68+lx,ly-7,11,7,'#ffd166'); R(81+lx,ly-7,11,7,'#ffd166'); R(77+lx,ly-4,6,4,'#e0a82e');
+    R(71+lx,ly-5,4,3,'#a97416'); R(85+lx,ly-5,4,3,'#a97416');
+  }
+}
+
+function frame(t){
+  const s=start===null?-1:(still?99:(t-start)/1000);
+  room(t);
+  const g=clamp((s-.6)/2.4);
+  tree(Math.floor(g*20)/20,t);
+  if(g>=1) deco(s-3,t);
+  box(clamp(s/.8),t);
+  if(s>5.8){msg.classList.add('show');hint.textContent='再點一次,重新打開'}
+  requestAnimationFrame(frame);
+}
+
+function open(){
+  const now=performance.now();
+  if(start===null){start=now;hint.textContent=''}
+  else if(msg.classList.contains('show')){start=null;msg.classList.remove('show');hint.textContent='點擊禮物盒'}
+}
+c.addEventListener('click',open);
+c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
